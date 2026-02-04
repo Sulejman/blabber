@@ -1,0 +1,67 @@
+# Build artifacts
+bin/
+blabberd
+dist/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Go
+*.test
+*.out
+go.work
+go.work.sum
+vendor/
+
+# Python bytecode (for scripts/)
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+
+# Logs and state
+logs/
+*.log
+*.state
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# IDE and editors
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+*.sublime-workspace
+*.sublime-project
+
+# Environment and secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Temp files
+*.tmp
+*.temp
+.cache/
+tmp/
+
+# Test coverage
+coverage.out
+coverage.html
+*.cover
+
+# Debug
+debug
+*.prof
+
+# Claude Code project files (optional - remove if you want to track)
+.claude/
