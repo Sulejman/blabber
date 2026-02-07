@@ -135,7 +135,7 @@ blabberd --mode errors-only
 | `--mode` | `balanced` | Feedback mode: `errors-only`, `balanced`, `chatty` |
 | `--model` | `sonnet` | Default LLM model |
 | `--quick-model` | `haiku` | Model for file-change feedback (fast) |
-| `--deep-model` | `sonnet` | Model for voice/clipboard/screenshots (thorough) |
+| `--deep-model` | `opus` | Model for voice/clipboard/screenshots (thorough) |
 | `--goal` | — | Session goal(s), comma-separated |
 | `--session` | `default` | Session name for history |
 | `--settle` | `2500` | Wait time after last file change (ms) |
