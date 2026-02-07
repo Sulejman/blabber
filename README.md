@@ -68,12 +68,12 @@ The log area scrolls and color-codes entries: cyan for actions you triggered, gr
   You edit code
        │
        ▼
-  ┌─────────┐    ┌─────────┐    ┌───────────────┐    ┌───────────┐
+  ┌──────────┐    ┌─────────┐    ┌───────────────┐    ┌───────────┐
   │ Watcher  │───▶│ Linters │───▶│ Claude CLI    │───▶│ Kokoro    │
   │(fsnotify)│    │(go,tsc) │    │(haiku/sonnet) │    │  TTS      │
-  └─────────┘    └─────────┘    └───────────────┘    └─────┬─────┘
-                                                           │
-  You speak ──────────────────▶ Whisper STT ──┐            ▼
+  └──────────┘    └─────────┘    └───────────────┘    └─────┬─────┘
+                                                            │
+  You speak ───────────────────▶ Whisper STT ──┐            ▼
   You double-copy ─────────────────────────────┤      You hear
   You screenshot ──────────────────────────────┘      feedback
 ```
