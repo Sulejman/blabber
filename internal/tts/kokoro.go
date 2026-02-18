@@ -6,12 +6,13 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strings"
 	"sync"
 
 	"github.com/sulejman/blabber/internal/audio"
 
-	sherpa "github.com/k2-fsa/sherpa-onnx-go-macos"
+	sherpa "github.com/sulejman/blabber/internal/sherpabridge"
 )
 
 const (
@@ -114,7 +115,11 @@ func (ks *KokoroSpeaker) initTTS() error {
 		// Fall back to system espeak-ng-data
 		espeakDir = findEspeakDataDir()
 		if espeakDir == "" {
-			return fmt.Errorf("espeak-ng-data not found - install with: brew install espeak-ng")
+			hint := "brew install espeak-ng"
+		if runtime.GOOS == "linux" {
+			hint = "sudo apt install espeak-ng"
+		}
+		return fmt.Errorf("espeak-ng-data not found - install with: %s", hint)
 		}
 	}
 

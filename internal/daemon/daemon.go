@@ -252,7 +252,8 @@ func New(cfg *Config) (*Daemon, error) {
 		logger.Println("Clipboard watcher: ready (double-copy for text, screenshot for images)")
 	}
 
-	// Initialize voice input (push-to-talk with Cmd+Option)
+	// Initialize voice input (push-to-talk with Right Alt/Option)
+	var onPTTStart, onPTTEnd func()
 	if voice.IsWhisperSetup() {
 		voiceIn, err := voice.NewInput()
 		if err != nil {
@@ -265,15 +266,19 @@ func New(cfg *Config) (*Daemon, error) {
 			voiceIn.SetAudioLevelCallback(func(level float32) {
 				d.statusBar.ShowAudioLevel(level * 10) // Scale up for visibility
 			})
-			// Set up push-to-talk hotkey listener (Cmd+Option)
-			d.hotkeyListener = hotkey.NewListener(d.handlePushToTalkStart, d.handlePushToTalkEnd)
+			onPTTStart = d.handlePushToTalkStart
+			onPTTEnd = d.handlePushToTalkEnd
 			if cfg.Debug {
-				logger.Println("Voice input: ready (hold Right Option to speak)")
+				logger.Println("Voice input: ready (hold Right Alt/Option to speak)")
 			}
 		}
 	} else if cfg.Debug {
 		logger.Println("Voice input: disabled (run 'blabberd --setup' to enable)")
 	}
+
+	// Set up hotkey listener (push-to-talk + Super+C clipboard trigger on Linux)
+	d.hotkeyListener = hotkey.NewListener(onPTTStart, onPTTEnd)
+	d.hotkeyListener.SetCopyHandler(d.handleSuperCopy)
 
 	// Initialize session manager for project context and goals
 	sessionMgr, err := session.NewManager(session.Config{
@@ -404,7 +409,7 @@ func (d *Daemon) Run(ctx context.Context, watchDir string) error {
 			if err := d.hotkeyListener.Listen(ctx); err != nil {
 				if hotkey.IsAccessibilityError(err) {
 					d.logger.Printf("Push-to-talk: %v", err)
-					d.statusBar.LogError("Push-to-talk needs accessibility permission")
+					d.statusBar.LogError("Push-to-talk: " + err.Error())
 				} else {
 					d.logger.Printf("Hotkey listener error: %v", err)
 				}
@@ -573,6 +578,25 @@ func (d *Daemon) recordChange(event watcher.FileEvent) {
 		}
 	}
 	d.recentChanges = filtered
+}
+
+// handleSuperCopy is called when Super+C is pressed (Linux).
+// Reads the currently selected text (via PRIMARY selection), copies it
+// to the clipboard, and triggers clipboard analysis.
+func (d *Daemon) handleSuperCopy() {
+	selected := clipboard.GetSelectedText()
+	if selected == "" {
+		// No selection — fall back to current clipboard content
+		selected = clipboard.GetClipboard()
+	}
+	if selected == "" {
+		return
+	}
+
+	// Also copy to clipboard so the user gets a normal copy
+	clipboard.CopyToClipboard(selected)
+
+	d.handleDoubleCopy(selected)
 }
 
 // handleDoubleCopy is called when the clipboard changes twice quickly

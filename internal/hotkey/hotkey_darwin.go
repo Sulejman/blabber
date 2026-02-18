@@ -1,3 +1,5 @@
+//go:build darwin
+
 // Package hotkey provides global hotkey detection for macOS.
 package hotkey
 
@@ -59,6 +61,9 @@ func NewListener(onPress, onRelease func()) *Listener {
 		onRelease: onRelease,
 	}
 }
+
+// SetCopyHandler is a no-op on macOS (clipboard monitoring handles copy detection).
+func (l *Listener) SetCopyHandler(handler func()) {}
 
 // CheckAccessibility returns true if accessibility permission is granted
 func CheckAccessibility() bool {

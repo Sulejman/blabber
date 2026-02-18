@@ -6,7 +6,7 @@ import (
 	"path/filepath"
 	"sync"
 
-	sherpa "github.com/k2-fsa/sherpa-onnx-go-macos"
+	sherpa "github.com/sulejman/blabber/internal/sherpabridge"
 )
 
 // Recognizer performs speech-to-text using Whisper

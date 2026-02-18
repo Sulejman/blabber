@@ -25,7 +25,7 @@ type Config struct {
 }
 
 // NewSpeaker creates the TTS speaker
-// Priority: Native Kokoro (Go) > Python Sherpa/Kokoro > macOS say
+// Priority: Native Kokoro (Go) > Python Sherpa/Kokoro > platform fallback (say/espeak-ng)
 func NewSpeaker(cfg Config) Speaker {
 	// Try native Kokoro first (fast, local, no Python dependency)
 	kokoro := NewKokoroSpeaker(cfg)
@@ -39,8 +39,8 @@ func NewSpeaker(cfg Config) Speaker {
 		return sherpa
 	}
 
-	// Fall back to macOS say
-	return &MacSpeaker{cfg: cfg}
+	// Fall back to platform-specific TTS
+	return NewPlatformFallbackSpeaker(cfg)
 }
 
 // SherpaSpeaker uses sherpa-onnx with Kokoro model via Python script (legacy)
@@ -158,43 +158,6 @@ func (s *SherpaSpeaker) Speak(message string) (<-chan struct{}, error) {
 
 func (s *SherpaSpeaker) Close() {}
 func (s *SherpaSpeaker) Stop()  {}
-
-// MacSpeaker uses macOS built-in say command
-type MacSpeaker struct {
-	cfg Config
-}
-
-func (s *MacSpeaker) Name() string {
-	return "say"
-}
-
-func (s *MacSpeaker) Available() bool {
-	_, err := exec.LookPath("say")
-	return err == nil
-}
-
-func (s *MacSpeaker) Close() {}
-func (s *MacSpeaker) Stop()  { exec.Command("killall", "say").Run() }
-
-func (s *MacSpeaker) Speak(message string) (<-chan struct{}, error) {
-	done := make(chan struct{})
-	if !s.cfg.Enabled || message == "" {
-		close(done)
-		return done, nil
-	}
-
-	rate := int(175 * s.cfg.Speed)
-	if rate <= 0 {
-		rate = 200
-	}
-
-	cmd := exec.Command("say", "-v", "Samantha", "-r", fmt.Sprintf("%d", rate), message)
-	go func() {
-		cmd.Run()
-		close(done)
-	}()
-	return done, nil
-}
 
 // IsSetup returns true if native Kokoro or Python Kokoro is available
 func IsSetup() bool {
